@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Portail Client Premium — Prototype</title>
+  <style>
+    :root{
+      --bg:#071712;
+      --panel:#0d231c;
+      --panel2:#0b1c17;
+      --text:#eaf6f0;
+      --muted:#b9d1c6;
+      --line:rgba(234,246,240,.12);
+      --accent:#2bd17e;
+      --accent2:#1ea968;
+      --warn:#ffcf5a;
+      --danger:#ff6b6b;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+      --radius2: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    [data-theme="light"]{
+      --bg:#f6faf8;
+      --panel:#ffffff;
+      --panel2:#f0f7f3;
+      --text:#092015;
+      --muted:#2f5443;
+      --line:rgba(9,32,21,.12);
+      --shadow: 0 14px 40px rgba(0,0,0,.12);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(43,209,126,.18), transparent 60%),
+                  radial-gradient(900px 700px at 100% 10%, rgba(255,207,90,.12), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      letter-spacing:.2px;
+    }
+
+    .app{min-height:100%; display:flex; align-items:stretch;}
+    .left-hero{
+      width: 40%;
+      padding: 44px 42px;
+      border-right: 1px solid var(--line);
+      display:flex;
+      flex-direction:column;
+      gap:24px;
+      background: linear-gradient(180deg, rgba(0,0,0,.22), transparent 45%);
+    }
+    .brand{display:flex; align-items:center; gap:14px;}
+    .logo-box{
+      width:54px; height:54px; border-radius:16px;
+      background: linear-gradient(135deg, rgba(43,209,126,.22), rgba(255,207,90,.12));
+      border: 1px solid var(--line);
+      display:grid; place-items:center;
+      overflow:hidden;
+    }
+    .logo-box img{width:100%; height:100%; object-fit:cover; display:block;}
+    .brand h1{font-size:18px; margin:0; font-weight:700;}
+    .brand p{margin:0; color:var(--muted); font-size:12px}
+
+    .hero-card{
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      box-shadow: var(--shadow);
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hero-title{margin:14px 0 6px; font-size:28px; line-height:1.15;}
+    .hero-sub{margin:0; color:var(--muted); max-width: 52ch}
+    .meta{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .meta .k{
+      padding: 12px;
+      border-radius: var(--radius2);
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.12);
+    }
+    .meta .k .label{font-size:11px; color:var(--muted)}
+    .meta .k .value{margin-top:4px; font-size:13px; font-weight:650}
+
+    .stamp{
+      margin-top:auto;
+      display:flex; gap:14px; align-items:center;
+      padding-top: 20px;
+    }
+    .stamp .seal{
+      width:72px; height:72px; border-radius: 50%;
+      border: 1px dashed rgba(255,255,255,.28);
+      display:grid; place-items:center;
+      color: var(--muted);
+      font-size: 11px;
+      text-align:center;
+      padding: 10px;
+      opacity:.9;
+      overflow:hidden;
+    }
+    .stamp .seal img{width:100%; height:100%; object-fit:cover; border-radius:50%}
+    .stamp small{color:var(--muted); line-height:1.35}
+
+    .main{
+      flex:1;
+      padding: 34px 34px 54px;
+      display:flex;
+      flex-direction:column;
+      gap: 18px;
+    }
+
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      box-shadow: var(--shadow);
+    }
+    .who{display:flex; flex-direction:column; gap:2px;}
+    .who .name{font-weight:800}
+    .who .sub{color:var(--muted); font-size:12px}
+    .actions{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .btn{
+      appearance:none; border:1px solid var(--line);
+      background: rgba(0,0,0,.12);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-size: 12px;
+      display:inline-flex; align-items:center; gap:8px;
+      transition: transform .06s ease, background .2s ease, border-color .2s ease;
+      user-select:none;
+    }
+    .btn:hover{background: rgba(255,255,255,.06)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      border-color: rgba(43,209,126,.35);
+      background: linear-gradient(180deg, rgba(43,209,126,.22), rgba(0,0,0,.10));
+    }
+    .badge{
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      color: var(--muted);
+    }
+    .badge.blocked{
+      border-color: rgba(255,107,107,.45);
+      color: rgba(255,107,107,.95);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      align-items:start;
+    }
+    @media (max-width: 1100px){
+      .left-hero{display:none}
+      .grid{grid-template-columns: 1fr}
+      .main{padding: 18px}
+    }
+
+    .card{
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .head{
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(0,0,0,.18), transparent);
+    }
+    .card .head h2{margin:0; font-size: 14px; letter-spacing:.3px}
+    .card .body{padding: 16px}
+    .rows{display:grid; gap:10px}
+    .row{
+      display:flex; justify-content:space-between; gap:12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.10);
+    }
+    .row .l{color:var(--muted); font-size:12px}
+    .row .r{font-weight:700; font-size:12px; text-align:right}
+
+    .big-money{
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: .5px;
+      margin: 10px 0 4px;
+    }
+    .delta{
+      display:flex; gap:10px; flex-wrap:wrap; margin-top: 8px;
+      color: var(--muted); font-size: 12px;
+    }
+    .delta b{color: var(--text)}
+    .spark{
+      width: 100%; height: 70px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.10);
+      overflow:hidden;
+      margin-top: 12px;
+    }
+    canvas{display:block; width:100%; height:100%}
+
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding: 12px 14px 0;
+    }
+    .tab{
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.10);
+      cursor:pointer;
+      font-size: 12px;
+      color: var(--muted);
+      user-select:none;
+    }
+    .tab.active{
+      color: var(--text);
+      border-color: rgba(43,209,126,.35);
+      background: linear-gradient(180deg, rgba(43,209,126,.18), rgba(0,0,0,.10));
+    }
+
+    .section{display:none}
+    .section.active{display:block}
+
+    .cards{display:grid; grid-template-columns: 1fr; gap: 12px;}
+    .paycard{
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: linear-gradient(135deg, rgba(255,255,255,.06), rgba(0,0,0,.12));
+      display:flex; justify-content:space-between; gap: 14px;
+    }
+    .paycard .meta2{display:flex; flex-direction:column; gap:6px}
+    .paycard .type{font-weight:850}
+    .paycard .pan{font-family: var(--mono); color: var(--muted); font-size: 12px}
+    .paycard .small{color: var(--muted); font-size: 12px}
+    .status{font-size: 11px; padding: 3px 10px; border-radius: 999px; border:1px solid var(--line); align-self:flex-start}
+    .status.active{border-color: rgba(43,209,126,.35); color: rgba(43,209,126,.92)}
+    .status.suspended{border-color: rgba(255,107,107,.40); color: rgba(255,107,107,.92)}
+    .card-actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    .mini{padding: 8px 10px; border-radius: 12px; font-size: 12px}
+
+    form{display:grid; gap: 10px}
+    .grid2{display:grid; grid-template-columns: 1fr 1fr; gap: 10px}
+    @media (max-width: 900px){.grid2{grid-template-columns: 1fr}}
+    label{font-size: 11px; color: var(--muted)}
+    input, select{
+      width:100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.10);
+      color: var(--text);
+      outline:none;
+    }
+    input::placeholder{color: rgba(185,209,198,.65)}
+    .hint{font-size: 12px; color: var(--muted)}
+    .toast{
+      position: fixed; right: 18px; bottom: 18px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.55);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-size: 12px;
+      display:none;
+      max-width: 360px;
+    }
+    .toast.show{display:block}
+
+    .timeline{display:grid; gap: 10px; margin-top: 12px;}
+    .step{
+      border-left: 3px solid rgba(43,209,126,.35);
+      padding: 8px 10px 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.10);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .step b{color: var(--text)}
+
+    .footer{
+      margin-top: auto;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 12px 6px 0;
+      text-align:center;
+    }
+
+    .note{
+      font-size: 11px;
+      color: rgba(255,207,90,.95);
+      border: 1px solid rgba(255,207,90,.25);
+      background: rgba(255,207,90,.08);
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin-top: 10px;
+    }
+
+    /* Modal 2FA */
+    .modal-backdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 9999;
+    }
+    .modal{
+      width:min(520px, 100%);
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(10,24,19,.92);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+    [data-theme="light"] .modal{ background: rgba(255,255,255,.92); }
+    .modal .head{
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .modal .body{padding:16px}
+    .modal .head h3{margin:0;font-size:14px}
+    .modal small{color:var(--muted)}
+    .modal .actions{justify-content:flex-end}
+    .error{
+      display:none;
+      margin-top:10px;
+      border: 1px solid rgba(255,107,107,.35);
+      background: rgba(255,107,107,.08);
+      color: rgba(255,107,107,.95);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body data-theme="dark">
+  <div class="app">
+
+    <aside class="left-hero">
+      <div class="brand">
+        <div class="logo-box" title="Logo (à fournir par vous)">
+          <img src="" alt="" id="brandLogo" style="display:none">
+          <span id="logoFallback">🏛️</span>
+        </div>
+        <div>
+          <h1>Portail Client Premium</h1>
+          <p>Prototype interne</p>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <span class="pill">Accès sécurisé</span>
+        <h2 class="hero-title">Plateforme Digitale<br/>Nouvelle Génération</h2>
+        <p class="hero-sub">Connexion, tableau de bord, virement, cartes, patrimoine, sécurité.</p>
+
+        <div class="note">
+          Ce projet est un prototype interne de démonstration.
+        </div>
+
+        <div class="meta">
+          <div class="k">
+            <div class="label">Client</div>
+            <div class="value">Marc François</div>
+          </div>
+          <div class="k">
+            <div class="label">Segment</div>
+            <div class="value">Premium Patrimonial</div>
+          </div>
+          <div class="k">
+            <div class="label">Localisation</div>
+            <div class="value">Paris, France</div>
+          </div>
+          <div class="k">
+            <div class="label">Gestionnaire</div>
+            <div class="value">Sophie Lambert</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stamp">
+        <div class="seal" title="Cachet (à fournir par vous)">
+          <img src="" alt="" id="sealImg" style="display:none">
+          <span id="sealFallback">Cachet<br>interne</span>
+        </div>
+        <small>
+          Fichiers (si vous les avez) :<br>
+          <span style="font-family:var(--mono)">assets/logo.png</span> et <span style="font-family:var(--mono)">assets/seal.png</span>
+        </small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Login -->
+      <section id="view-login" class="card">
+        <div class="head">
+          <h2>Espace Client Sécurisé</h2>
+          <span class="badge">Connexion</span>
+        </div>
+        <div class="body">
+          <p style="margin:0 0 12px;color:var(--muted);font-size:13px">
+            Connexion à votre espace bancaire personnel
+          </p>
+
+          <div class="grid2">
+            <div>
+              <label for="uid">Identifiant client</label>
+              <input id="uid" placeholder="Saisir votre identifiant" autocomplete="username" />
+            </div>
+            <div>
+              <label for="pwd">Mot de passe</label>
+              <input id="pwd" type="password" placeholder="Saisir votre mot de passe" autocomplete="current-password" />
+            </div>
+          </div>
+
+          <div class="row" style="align-items:center">
+            <div class="l">Authentification forte</div>
+            <div class="r">
+              <label style="display:inline-flex;align-items:center;gap:8px;color:var(--text);font-size:12px">
+                <input type="checkbox" id="sms2fa" checked /> Code obligatoire
+              </label>
+            </div>
+          </div>
+
+          <div class="row" style="align-items:center">
+            <div class="l">Appareil reconnu</div>
+            <div class="r">
+              <label style="display:inline-flex;align-items:center;gap:8px;color:var(--text);font-size:12px">
+                <input type="checkbox" id="trusted" checked /> Activer
+              </label>
+            </div>
+          </div>
+
+          <p class="hint" style="margin:12px 2px 0">
+            Votre sécurité est assurée par un système de protection avancé.
+          </p>
+
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn primary" id="btnLogin">Se connecter</button>
+            <button class="btn" id="btnTheme2">Thème</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="card" style="display:none">
+        <div class="topbar">
+          <div class="who">
+            <div class="name">Profil — Marc François <span class="badge blocked" id="acctStatus">Suspendu</span></div>
+            <div class="sub">Paris, France • Dernière connexion : <span id="lastLogin">18 Décembre 2026 – 14:22</span></div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="btnNotif">Notifications <span class="badge" id="notifCount">4</span></button>
+            <button class="btn" id="btnMsg">Messagerie</button>
+            <button class="btn" id="btnSettings">Paramètres</button>
+            <button class="btn" id="btnTheme">Thème</button>
+            <button class="btn" id="btnLogout">Déconnexion</button>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Navigation portail">
+          <div class="tab active" data-tab="home">Synthèse</div>
+          <div class="tab" data-tab="account">Compte</div>
+          <div class="tab" data-tab="cards">Cartes</div>
+          <div class="tab" data-tab="spend">Dépenses</div>
+          <div class="tab" data-tab="transfer">Virement</div>
+          <div class="tab" data-tab="wealth">Patrimoine</div>
+          <div class="tab" data-tab="security">Sécurité</div>
+          <div class="tab" data-tab="manager">Gestionnaire</div>
+          <div class="tab" data-tab="docs">Documents</div>
+        </div>
+
+        <div class="body">
+          <div class="grid">
+            <div class="rows">
+
+              <div class="section active" id="tab-home">
+                <div class="card" style="box-shadow:none">
+                  <div class="head">
+                    <h2>Synthèse financière</h2>
+                    <span class="badge">Situation globale</span>
+                  </div>
+                  <div class="body">
+                    <div class="big-money" id="balance">24 000 000 €</div>
+                    <div class="delta">
+                      <span>Variation mensuelle : <b id="mVar">+1,2 %</b></span>
+                      <span>Variation annuelle : <b id="yVar">+3,2 %</b></span>
+                      <span>Plafond virement/jour : <b id="dailyLimit">1 000 000 €</b></span>
+                    </div>
+                    <div class="spark" aria-label="Courbe synthèse">
+                      <canvas id="sparkCanvas" width="1000" height="200"></canvas>
+                    </div>
+
+                    <div class="note" style="margin-top:12px">
+                      Compte actuellement suspendu : certaines actions peuvent être limitées.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section" id="tab-account">
+                <div class="card" style="box-shadow:none">
+                  <div class="head">
+                    <h2>Compte courant</h2>
+                    <span class="badge blocked">Bloqué</span>
+                  </div>
+                  <div class="body">
+                    <div class="rows">
+                      <div class="row"><div class="l">Type</div><div class="r">Compte Premium</div></div>
+                      <div class="row"><div class="l">IBAN</div><div class="r" style="font-family:var(--mono)">FR76 XXXX XXXX XXXX XXXX 123</div></div>
+                      <div class="row"><div class="l">BIC</div><div class="r" style="font-family:var(--mono)">AGRIFRPP</div></div>
+                      <div class="row"><div class="l">Date d’ouverture</div><div class="r">2018</div></div>
+                      <div class="row"><div class="l">Statut</div><div class="r" style="color:rgba(255,107,107,.95)">Suspendu / Bloqué</div></div>
+                      <div class="row"><div class="l">Niveau de sécurité</div><div class="r">Élevé</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section" id="tab-cards">
+                <div class="card" style="box-shadow:none">
+                  <div class="head">
+                    <h2>Cartes associées</h2>
+                    <span class="badge">Gestion</span>
+                  </div>
+                  <div class="body">
+                    <div class="cards" id="cardsList"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section" id="tab-spend">
+                <div class="card" style="box-shadow:none">
+                  <div class="head">
+                    <h2>Analyse des dépenses (2020–2025)</h2>
+                    <span class="badge">Graphiques</span>
+                  </div>
+                  <div class="body">
+                    <div class="rows">
+                      <div class="row"><div class="l">2020</div><div class="r">-1 240 000 €</div></div>
+                      <div class="row"><div class="l">2023</div><div class="r">-2 010 000 €</div></div>
+                      <div class="row"><div class="l">2024</div><div class="r">-1 760 000 €</div></div>
+                      <div class="row"><div class="l">2025</div><div class="r">-2 260 000 €</div></div>
+                    </div>
+
+                    <div class="spark" style="margin-top:12px">
+                      <canvas id="spendCanvas" width="1000" height="240"></canvas>
+                    </div>
+
+                    <div class="row" style="margin-top:12px">
+                      <div class="l">Répartition</div>
+                      <div class="r">Services 38% • Déplacements 22% • Investissements 18% • Autres 22%</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section" id="tab-transfer">
+                <div class="card" style="box-shadow:none">
+                  <div class="head">
+                    <h2>Virement avancé</h2>
+                    <span class="badge blocked">Restreint</span>
+                  </div>
+                  <div class="body">
+                    <div class="note" style="margin-bottom:12px">
+                      Virements désactivés car le compte est suspendu (affichage prototype).
+                    </div>
+
+                    <form id="transferForm">
+                      <div class="grid2">
+                        <div>
+                          <label>Nom du bénéficiaire</label>
+                          <input required name="benef" placeholder="Ex : Entreprise ABC" disabled />
+                        </div>
+                        <div>
+                          <label>IBAN</label>
+                          <input required name="iban" placeholder="FR76 XXXX XXXX XXXX XXXX 123" disabled />
+                        </div>
+                      </div>
+
+                      <div class="grid2">
+                        <div>
+                          <label>Montant</label>
+                          <input required name="amount" type="number" min="1" step="1" placeholder="1000" disabled />
+                        </div>
+                        <div>
+                          <label>Devise</label>
+                          <select name="ccy" disabled>
+                            <option>EUR</option>
+                            <option>USD</option>
+                            <option>GBP</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="grid2">
+                        <div>
+                          <label>Motif</label>
+                          <input name="reason" placeholder="Facture / Prestation / Divers" disabled />
+                        </div>
+                        <div>
+                          <label>Date d’exécution</label>
+                          <input name="date" type="date" disabled />
+                        </div>
+                      </div>
+
+                      <div class="grid2">
+                        <div>
+                          <label>Type</label>
+                          <select name="type" disabled>
+                            <option>Instantané</option>
+                            <option selected>Standard</option>
+                          </select>
+                        </div>
+                        <div style="display:flex;align-items:flex-end;gap:10px;justify-content:flex-end">
+                          <button class="btn primary" type="submit" disabled>Confirmer</button>
+                        </div>
+                      </div>
+
+                      <div class="timeline" id="transferTimeline" style="display:none">
+                        <div class="step"><b>Enregistré</b> — Votre virement a été enregistré avec succès.</div>
+                        <div class="step" id="st1">Statut : <b>En cours de traitement</b></div>
+                        <div class="step" id="st2">Statut : <b>En attente de compensation interbancaire</b></div>
+                        <div class="step">Solde affiché : <b>inchangé</b> (simulation interne)</div>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section" id="tab-wealth">
+                <div class="card" style="box-shadow:none">
+                  <div class="head">
+                    <h2>Investissements & Patrimoine</h2>
+                    <span class="badge">+3,2 %</span>
+                  </div>
+                  <div class="body">
+                    <div class="rows">
+                      <div class="row"><div class="l">Liquidités</div><div class="r">24 000 000 €</div></div>
+                      <div class="row"><div class="l">Obligations</div><div class="r">0 €</div></div>
+                      <div class="row"><div class="l">Actions</div><div class="r">0 €</div></div>
+                      <div class="row"><div class="l">Fonds</div><div class="r">0 €</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section" id="tab-security">
+                <div class="card" style="box-shadow:none">
+                  <div class="head">
+                    <h2>Sécurité & Paramètres</h2>
+                    <span class="badge">Protection</span>
+                  </div>
+                  <div class="body">
+                    <div class="rows">
+                      <div class="row"><div class="l">Double authentification</div><div class="r">Activée</div></div>
+                      <div class="row"><div class="l">Historique des connexions</div><div class="r">Afficher</div></div>
+                      <div class="row"><div class="l">Appareils autorisés</div><div class="r">Gérer</div></div>
+                      <div class="row"><div class="l">Blocage temporaire</div><div class="r" style="color:rgba(255,107,107,.95)">Actif</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section" id="tab-manager">
+                <div class="card" style="box-shadow:none">
+                  <div class="head">
+                    <h2>Gestionnaire</h2>
+                    <span class="badge">Premium</span>
+                  </div>
+                  <div class="body">
+                    <div class="rows">
+                      <div class="row"><div class="l">Nom</div><div class="r">Sophie Lambert</div></div>
+                      <div class="row"><div class="l">Fonction</div><div class="r">Directrice Relation Clientèle Premium</div></div>
+                      <div class="row"><div class="l">Agence</div><div class="r">Paris Opéra</div></div>
+                      <div class="row"><div class="l">Téléphone</div><div class="r">+33 1 84 88 12 34</div></div>
+                      <div class="row"><div class="l">Email</div><div class="r">s.lambert@ca-demo.fr</div></div>
+                    </div>
+                    <div style="margin-top:12px">
+                      <button class="btn primary">Contacter mon gestionnaire</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section" id="tab-docs">
+                <div class="card" style="box-shadow:none">
+                  <div class="head">
+                    <h2>Documents</h2>
+                    <span class="badge">Coffre-fort</span>
+                  </div>
+                  <div class="body">
+                    <div class="rows">
+                      <div class="row"><div class="l">Relevé bancaire (PDF)</div><div class="r">Télécharger</div></div>
+                      <div class="row"><div class="l">Documents contractuels</div><div class="r">Ouvrir</div></div>
+                      <div class="row"><div class="l">Coffre-fort numérique</div><div class="r">Accéder</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="rows">
+              <div class="card" style="box-shadow:none">
+                <div class="head">
+                  <h2>Notifications</h2>
+                  <span class="badge" id="notifBadge">4</span>
+                </div>
+                <div class="body">
+                  <div class="rows" id="notifList"></div>
+                </div>
+              </div>
+
+              <div class="card" style="box-shadow:none">
+                <div class="head">
+                  <h2>Messagerie sécurisée</h2>
+                  <span class="badge">Privé</span>
+                </div>
+                <div class="body">
+                  <div class="rows">
+                    <div class="row"><div class="l">Message</div><div class="r" style="font-weight:600;color:var(--muted)">Rapport trimestriel disponible</div></div>
+                    <div class="row"><div class="l">Support</div><div class="r" style="font-weight:600;color:var(--muted)">Assistance sécurité 24h/24</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="footer">
+            Plateforme Digitale Premium — Prototype interne confidentiel — © 2026
+          </div>
+        </div>
+      </section>
+
+      <div class="toast" id="toast"></div>
+
+      <!-- Modal 2FA -->
+      <div class="modal-backdrop" id="m2fa">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="Authentification forte">
+          <div class="head">
+            <div>
+              <h3>Code de sécurité requis</h3>
+              <small>Entrez le code pour accéder au compte</small>
+            </div>
+            <button class="btn" id="mClose">Fermer</button>
+          </div>
+          <div class="body">
+            <label for="otp">Code</label>
+            <input id="otp" inputmode="numeric" maxlength="6" placeholder="Saisir le code" />
+            <div class="error" id="otpErr">Code incorrect.</div>
+
+            <div class="actions" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+              <button class="btn primary" id="mConfirm">Valider</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function toast(msg){
+      const t = $("#toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast._tm);
+      toast._tm = setTimeout(()=>t.classList.remove("show"), 2600);
+    }
+
+    function setTheme(next){
+      document.body.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+      drawSpark();
+      drawSpend();
+    }
+
+    // --- Connexion avec mot de passe + code obligatoire ---
+    // IMPORTANT: ceci est une simulation locale.
+    const REQUIRED_PASSWORD = "206645";
+    const REQUIRED_OTP = "206645";
+
+    function open2FA(){
+      $("#otp").value = "";
+      $("#otpErr").style.display = "none";
+      $("#m2fa").style.display = "flex";
+      setTimeout(()=>$("#otp").focus(), 50);
+    }
+    function close2FA(){
+      $("#m2fa").style.display = "none";
+    }
+
+    $("#btnLogin").addEventListener("click", ()=>{
+      const pwd = ($("#pwd").value || "").trim();
+      const otpEnabled = $("#sms2fa").checked;
+
+      if(pwd !== REQUIRED_PASSWORD){
+        toast("Mot de passe incorrect.");
+        return;
+      }
+
+      // identifiant saisi par l'utilisateur: non affiché après connexion
+      if(otpEnabled){
+        open2FA();
+      }else{
+        // Si jamais décoché, on force quand même le code (comme demandé)
+        open2FA();
+      }
+    });
+
+    $("#mClose").addEventListener("click", close2FA);
+    $("#m2fa").addEventListener("click", (e)=>{ if(e.target.id==="m2fa") close2FA(); });
+
+    $("#mConfirm").addEventListener("click", ()=>{
+      const otp = ($("#otp").value || "").trim();
+      if(otp !== REQUIRED_OTP){
+        $("#otpErr").style.display = "block";
+        return;
+      }
+      close2FA();
+
+      // ouverture dashboard
+      $("#view-login").style.display = "none";
+      $("#view-dashboard").style.display = "block";
+      toast("Connexion réussie.");
+      drawSpark();
+      drawSpend();
+    });
+
+    $("#btnLogout").addEventListener("click", ()=>{
+      $("#view-dashboard").style.display = "none";
+      $("#view-login").style.display = "block";
+      $("#uid").value = "";
+      $("#pwd").value = "";
+      toast("Déconnexion.");
+    });
+
+    // Tabs
+    $$(".tab").forEach(t=>{
+      t.addEventListener("click", ()=>{
+        $$(".tab").forEach(x=>x.classList.remove("active"));
+        t.classList.add("active");
+        const id = t.dataset.tab;
+        $$(".section").forEach(s=>s.classList.remove("active"));
+        $("#tab-" + id).classList.add("active");
+      });
+    });
+
+    // Actions
+    $("#btnTheme").addEventListener("click", ()=>{
+      const cur = document.body.getAttribute("data-theme") || "dark";
+      setTheme(cur === "dark" ? "light" : "dark");
+    });
+    $("#btnTheme2").addEventListener("click", ()=>{
+      const cur = document.body.getAttribute("data-theme") || "dark";
+      setTheme(cur === "dark" ? "light" : "dark");
+    });
+    $("#btnNotif").addEventListener("click", ()=>toast("Notifications ouvertes."));
+    $("#btnMsg").addEventListener("click", ()=>toast("Messagerie ouverte."));
+    $("#btnSettings").addEventListener("click", ()=>{
+      document.querySelector('.tab[data-tab="security"]').click();
+      toast("Paramètres ouverts.");
+    });
+
+    // Cartes
+    const cards = [
+      {type:"VISA Infinite", pan:"**** 4821 **** 7734", exp:"07/28", limit:"100 000 €", status:"active"},
+      {type:"Mastercard World Elite", pan:"**** 9033 **** 1148", exp:"11/27", limit:"75 000 €", status:"active"},
+      {type:"Carte Executive Business", pan:"**** 6204 **** 3890", exp:"03/29", limit:"150 000 €", status:"suspended"},
+    ];
+
+    function renderCards(){
+      const host = $("#cardsList");
+      host.innerHTML = "";
+      cards.forEach((c, i)=>{
+        const el = document.createElement("div");
+        el.className = "paycard";
+        el.innerHTML = `
+          <div class="meta2">
+            <div class="type">${c.type}</div>
+            <div class="pan">${c.pan}</div>
+            <div class="small">Expiration : <b style="color:var(--text)">${c.exp}</b> • Plafond : <b style="color:var(--text)">${c.limit}</b></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+            <span class="status ${c.status}">${c.status === "active" ? "Active" : "Suspendue"}</span>
+            <div class="card-actions">
+              <button class="btn mini" data-act="toggle" data-i="${i}">${c.status === "active" ? "Bloquer" : "Débloquer"}</button>
+              <button class="btn mini" data-act="limit" data-i="${i}">Modifier plafond</button>
+              <button class="btn mini" data-act="history" data-i="${i}">Historique</button>
+            </div>
+          </div>
+        `;
+        host.appendChild(el);
+      });
+
+      host.querySelectorAll("button").forEach(b=>{
+        b.addEventListener("click", ()=>{
+          const i = Number(b.dataset.i);
+          const act = b.dataset.act;
+          if(act==="toggle"){
+            cards[i].status = cards[i].status === "active" ? "suspended" : "active";
+            renderCards();
+            toast(cards[i].status === "active" ? "Carte débloquée." : "Carte bloquée.");
+          }
+          if(act==="limit"){
+            const next = prompt("Nouveau plafond (ex: 90000 €) :", cards[i].limit);
+            if(next){ cards[i].limit = next; renderCards(); toast("Plafond mis à jour."); }
+          }
+          if(act==="history"){
+            toast("Historique des paiements (démo).");
+          }
+        });
+      });
+    }
+    renderCards();
+
+    // Notifications
+    const notifs = [
+      {t:"Rapport trimestriel prêt", s:"Téléchargement disponible dans Documents."},
+      {t:"Alerte personnalisée", s:"Seuil de liquidités confirmé."},
+      {t:"Sécurité", s:"Nouvel appareil autorisé (simulation)."},
+      {t:"Marchés", s:"Récapitulatif hebdomadaire disponible."},
+    ];
+    function renderNotifs(){
+      $("#notifCount").textContent = String(notifs.length);
+      $("#notifBadge").textContent = String(notifs.length);
+      const host = $("#notifList");
+      host.innerHTML = "";
+      notifs.forEach(n=>{
+        const el = document.createElement("div");
+        el.className = "row";
+        el.innerHTML = `<div class="l">${n.t}</div><div class="r" style="font-weight:600;color:var(--muted)">${n.s}</div>`;
+        host.appendChild(el);
+      });
+    }
+    renderNotifs();
+
+    // Graphiques
+    function drawLine(canvasId, points){
+      const c = document.getElementById(canvasId);
+      if(!c) return;
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height;
+      ctx.clearRect(0,0,w,h);
+
+      const theme = document.body.getAttribute("data-theme") || "dark";
+      const grid = theme==="dark" ? "rgba(234,246,240,.10)" : "rgba(9,32,21,.10)";
+      const stroke = theme==="dark" ? "rgba(43,209,126,.90)" : "rgba(30,169,104,.95)";
+      const fill = theme==="dark" ? "rgba(43,209,126,.10)" : "rgba(30,169,104,.10)";
+
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = 1;
+      for(let i=1;i<5;i++){
+        const y = (h/5)*i;
+        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();
+      }
+
+      const min = Math.min(...points);
+      const max = Math.max(...points);
+      const pad = 16;
+
+      const mapX = (i)=> pad + (w-2*pad)*(i/(points.length-1));
+      const mapY = (v)=> pad + (h-2*pad)*(1-((v-min)/(max-min || 1)));
+
+      ctx.beginPath();
+      ctx.moveTo(mapX(0), h-pad);
+      points.forEach((v,i)=> ctx.lineTo(mapX(i), mapY(v)));
+      ctx.lineTo(mapX(points.length-1), h-pad);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+
+      ctx.beginPath();
+      points.forEach((v,i)=>{
+        const x = mapX(i), y = mapY(v);
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    function drawSpark(){
+      drawLine("sparkCanvas", [12, 14, 13.2, 15.4, 16.1, 15.9, 17.2, 18.0, 18.4, 19.2, 19.8, 20.1]);
+    }
+    function drawSpend(){
+      drawLine("spendCanvas", [1.24, 1.55, 1.62, 2.01, 1.76, 2.26]);
+    }
+
+    // Chargement optionnel des images si tu ajoutes assets/logo.png et assets/seal.png
+    async function tryLoadImg(id, url, fallbackId){
+      const img = document.getElementById(id);
+      const fallback = document.getElementById(fallbackId);
+      if(!img) return;
+      img.src = url;
+      img.onload = ()=>{ img.style.display="block"; if(fallback) fallback.style.display="none"; };
+      img.onerror = ()=>{};
+    }
+    // Décommente si tu ajoutes les fichiers:
+    // tryLoadImg("brandLogo", "assets/logo.png", "logoFallback");
+    // tryLoadImg("sealImg", "assets/seal.png", "sealFallback");
+
+    const saved = localStorage.getItem("theme");
+    if(saved==="light" || saved==="dark") setTheme(saved);
+  </script>
+</body>
+</html>
